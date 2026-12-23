@@ -5,8 +5,11 @@ from sqlalchemy.types import TypeDecorator
 
 from app.core.config import get_settings
 
+PgVector: type[Any] | None
 try:
-    from pgvector.sqlalchemy import Vector as PgVector
+    from pgvector.sqlalchemy import Vector as _PgVector
+
+    PgVector = _PgVector
 except ImportError:  # pragma: no cover - optional in lightweight test envs
     PgVector = None
 

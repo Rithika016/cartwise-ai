@@ -1,6 +1,6 @@
 import re
 import time
-from typing import Any, TypedDict
+from typing import Any, TypedDict, cast
 
 from sqlalchemy.orm import Session
 
@@ -205,18 +205,18 @@ def run_agent_turn(
                 )
 
         elif intent == "product_comparison":
-            args = CompareToolArgs(
+            cmp_args = CompareToolArgs(
                 asins=constraints["asins"][:5],
                 max_price_inr=constraints.get("max_price_inr"),
                 min_ram_gb=constraints.get("min_ram_gb"),
                 min_battery_hours=constraints.get("min_battery_hours"),
             )
-            res = tool_compare_products(db, args)
+            res = tool_compare_products(db, cmp_args)
             outputs["compare"] = res
             traces.append(
                 {
                     "tool_name": "compare_products",
-                    "arguments": args.model_dump(exclude_none=True),
+                    "arguments": cmp_args.model_dump(exclude_none=True),
                     "status": "ok",
                     "summary": res["summary"],
                 }
@@ -224,13 +224,13 @@ def run_agent_turn(
 
         elif intent == "inventory_check":
             asin = constraints["asins"][0]
-            args = InventoryToolArgs(asin=asin)
-            res = tool_check_inventory(db, args)
+            inv_args = InventoryToolArgs(asin=asin)
+            res = tool_check_inventory(db, inv_args)
             outputs["inventory"] = res
             traces.append(
                 {
                     "tool_name": "check_inventory",
-                    "arguments": args.model_dump(),
+                    "arguments": inv_args.model_dump(),
                     "status": "ok" if res.get("found") else "not_found",
                     "summary": f"Stock for {asin}: {res.get('available_qty', 0)} units.",
                 }
@@ -239,13 +239,13 @@ def run_agent_turn(
         elif intent == "order_status":
             order_num = constraints.get("order_number", "")
             if order_num:
-                args = OrderToolArgs(order_number=order_num)
-                res = tool_get_order_status(db, user, args)
+                ord_args = OrderToolArgs(order_number=order_num)
+                res = tool_get_order_status(db, user, ord_args)
                 outputs["order"] = res
                 traces.append(
                     {
                         "tool_name": "get_order_status",
-                        "arguments": args.model_dump(),
+                        "arguments": ord_args.model_dump(),
                         "status": "ok" if res.get("found") else "error",
                         "summary": f"Order {order_num} status: {res.get('status', res.get('error'))}",
                     }
@@ -256,13 +256,13 @@ def run_agent_turn(
         elif intent == "return_eligibility":
             order_num = constraints.get("order_number", "")
             if order_num:
-                args = OrderToolArgs(order_number=order_num)
-                res = tool_check_return_eligibility(db, user, args)
+                ret_args = OrderToolArgs(order_number=order_num)
+                res = tool_check_return_eligibility(db, user, ret_args)
                 outputs["return_eligibility"] = res
                 traces.append(
                     {
                         "tool_name": "check_return_eligibility",
-                        "arguments": args.model_dump(),
+                        "arguments": ret_args.model_dump(),
                         "status": "ok" if res.get("found") else "error",
                         "summary": res.get("reason", "Checked return eligibility."),
                     }
@@ -417,7 +417,7 @@ def run_agent_turn(
         builder.add_edge("execute_tools", "generate")
         builder.add_edge("generate", END)
         graph = builder.compile()
-        final_state: AgentState = graph.invoke(initial_state)
+        final_state: AgentState = cast(AgentState, graph.invoke(initial_state))
     except ImportError:
         s1 = node_classify(initial_state)
         s2 = node_execute_tools(s1)
