@@ -1,6 +1,6 @@
 import hashlib
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -54,7 +54,7 @@ def seed_orders_and_returns(db: Session, customer: User, seed: int = 42) -> int:
     if not products:
         return 0
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     rng = random.Random(seed)
     created = 0
 

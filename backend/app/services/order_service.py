@@ -1,5 +1,5 @@
-from datetime import datetime, timezone
 import uuid
+from datetime import UTC, datetime
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -89,8 +89,8 @@ def evaluate_return_eligibility(order: Order) -> ReturnEligibilityOut:
 
     delivered_at = order.delivered_at
     if delivered_at.tzinfo is None:
-        delivered_at = delivered_at.replace(tzinfo=timezone.utc)
-    days_since = max(0, (datetime.now(timezone.utc) - delivered_at).days)
+        delivered_at = delivered_at.replace(tzinfo=UTC)
+    days_since = max(0, (datetime.now(UTC) - delivered_at).days)
 
     if days_since > order.return_window_days:
         return ReturnEligibilityOut(

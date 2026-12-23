@@ -1,3 +1,4 @@
+import contextlib
 import os
 from collections.abc import Generator
 
@@ -10,7 +11,8 @@ os.environ["DATABASE_URL"] = "sqlite:///./test_cartwise.db"
 os.environ["GEMINI_API_KEY"] = ""
 
 from app.db.base import Base  # noqa: E402
-from app.db.session import engine as app_engine, get_db  # noqa: E402
+from app.db.session import engine as app_engine  # noqa: E402
+from app.db.session import get_db  # noqa: E402
 from app.etl.cli import bootstrap_database  # noqa: E402
 from app.main import create_app  # noqa: E402
 
@@ -29,10 +31,8 @@ def setup_test_db() -> Generator[None, None, None]:
     TEST_ENGINE.dispose()
     app_engine.dispose()
     if os.path.exists("test_cartwise.db"):
-        try:
+        with contextlib.suppress(PermissionError):
             os.remove("test_cartwise.db")
-        except PermissionError:
-            pass
 
 
 @pytest.fixture()

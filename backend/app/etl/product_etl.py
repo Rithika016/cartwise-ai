@@ -330,7 +330,7 @@ def generate_reproducible_raw_catalog(count: int = 5000, seed: int = 42) -> list
             weight = round(rng.uniform(0.05, 0.45), 2)
             base_price = rng.randint(799, 6999)
             title = f"{brand} USB-C GaN Hub & Dock Pro {idx}"
-            desc = f"Compatible with laptops and tablets, durable aluminum shell."
+            desc = "Compatible with laptops and tablets, durable aluminum shell."
 
         records.append(
             {

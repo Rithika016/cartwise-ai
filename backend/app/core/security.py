@@ -5,7 +5,7 @@ import json
 import secrets
 import time
 from collections import defaultdict, deque
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi import HTTPException, status
@@ -48,7 +48,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
 
 def create_access_token(subject: str, role: str, email: str) -> str:
     settings = get_settings()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expire = now + timedelta(minutes=settings.access_token_expire_minutes)
     header = {"alg": settings.jwt_algorithm, "typ": "JWT"}
     payload: dict[str, Any] = {
@@ -83,7 +83,7 @@ def decode_access_token(token: str) -> dict[str, Any]:
         if not isinstance(payload, dict) or "sub" not in payload:
             raise ValueError("Missing subject")
         exp = payload.get("exp")
-        if exp is not None and int(exp) < int(datetime.now(timezone.utc).timestamp()):
+        if exp is not None and int(exp) < int(datetime.now(UTC).timestamp()):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Authentication token has expired",

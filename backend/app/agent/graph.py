@@ -103,14 +103,18 @@ def classify_intent_from_text(text: str, constraints: dict[str, Any]) -> str:
         return "policy_rag"
     if "order" in lower or "track" in lower or "shipment" in lower or "order_number" in constraints:
         return "order_status"
-    if "stock" in lower or "available" in lower or "inventory" in lower:
-        if constraints.get("asins"):
-            return "inventory_check"
+    if (
+        ("stock" in lower or "available" in lower or "inventory" in lower)
+        and constraints.get("asins")
+    ):
+        return "inventory_check"
     if "compare" in lower and len(constraints.get("asins", [])) >= 2:
         return "product_comparison"
-    if any(w in lower for w in ("warranty", "troubleshoot", "battery drain", "policy", "how do i", "shipping")):
-        if not any(w in lower for w in ("under", "recommend", "find", "laptop with")):
-            return "policy_rag"
+    if (
+        any(w in lower for w in ("warranty", "troubleshoot", "battery drain", "policy", "how do i", "shipping"))
+        and not any(w in lower for w in ("under", "recommend", "find", "laptop with"))
+    ):
+        return "policy_rag"
     if any(w in lower for w in ("laptop", "headphone", "phone", "monitor", "tablet", "recommend", "find", "search", "under")):
         return "product_discovery"
     return "policy_rag"

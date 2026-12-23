@@ -1,5 +1,5 @@
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import select
@@ -163,7 +163,7 @@ def run_evaluation_suite(
 
     eval_run.passed_cases = passed_count
     eval_run.metrics_json = metrics
-    eval_run.completed_at = datetime.now(timezone.utc)
+    eval_run.completed_at = datetime.now(UTC)
     db.commit()
     db.refresh(eval_run)
     return eval_run
